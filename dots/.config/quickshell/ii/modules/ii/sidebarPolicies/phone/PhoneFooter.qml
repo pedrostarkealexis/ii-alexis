@@ -87,13 +87,21 @@ Rectangle {
     // announces nothing, and the tab is not there at all.
     readonly property bool statsAvailable: IiLinkService.phonePerfAvailable
     readonly property string statsState: IiLinkService.phonePerfDev !== "" ? "ready" : "offline"
-    readonly property var featureStates: [root.mirrorState, root.webcamState, root.micState, root.statsState]
+    // The speaker tab only with an ii tools that can be one: there is no scrcpy or KDE Connect way.
+    readonly property bool speakerAvailable: IiSpeakerService.usable || IiSpeakerService.state !== "idle"
+    readonly property string speakerState: IiSpeakerService.state === "live" ? "active"
+        : IiSpeakerService.state !== "idle" ? "connecting" : "ready"
+    readonly property var featureStates: [root.mirrorState, root.webcamState, root.micState]
+        .concat(root.statsAvailable ? [root.statsState] : [])
+        .concat(root.speakerAvailable ? [root.speakerState] : [])
 
     readonly property var tabs: [
         { "name": Translation.tr("Mirror"), "icon": "smart_display" },
         { "name": Translation.tr("Webcam"), "icon": "videocam" },
         { "name": Translation.tr("Mic"), "icon": "mic" }
     ].concat(root.statsAvailable ? [{ "name": Translation.tr("Stats"), "icon": "monitoring" }] : [])
+        // Last, so the saved tab index of the others does not move.
+        .concat(root.speakerAvailable ? [{ "name": Translation.tr("Speaker"), "icon": "speaker" }] : [])
 
     /// The Phone tab is on screen with no sub-page over it (set by Phone.qml).
     property bool pageShown: true
@@ -326,7 +334,9 @@ Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 height: parent.height
-                sourceComponent: [mirrorPanel, webcamPanel, micPanel, statsPanel][Math.min(panelArea.shownTab, root.tabs.length - 1)]
+                sourceComponent: [mirrorPanel, webcamPanel, micPanel]
+                        .concat(root.statsAvailable ? [statsPanel] : [])
+                        .concat(root.speakerAvailable ? [speakerPanel] : [])[Math.min(panelArea.shownTab, root.tabs.length - 1)]
             }
 
             Connections {
@@ -620,6 +630,33 @@ Rectangle {
                       PhoneMicService.setGain(g < 100 ? 100 : g < 150 ? 150 : g < 200 ? 200 : 50);
                   } }
             ] : []
+        }
+    }
+
+    Component {
+        id: speakerPanel
+        FeaturePanel {
+            symbol: "speaker"
+            shapeKind: MaterialShape.Shape.Cookie7Sided
+            featureState: root.speakerState
+            title: Translation.tr("Phone as speaker")
+            subtitle: {
+                switch (IiSpeakerService.state) {
+                case "asking":
+                    return Translation.tr("Tap the notification on the phone");
+                case "starting":
+                    return Translation.tr("Starting the sound…");
+                case "live":
+                    return Translation.tr("The sound is playing on the phone");
+                default:
+                    return Translation.tr("Play this PC's sound on the phone too");
+                }
+            }
+            mainLabel: IiSpeakerService.state === "idle" ? Translation.tr("Start") : Translation.tr("Stop")
+            mainSymbol: IiSpeakerService.state === "idle" ? "play_arrow" : "stop"
+            error: IiSpeakerService.state === "idle" ? IiSpeakerService.lastError : ""
+            onMainClicked: IiSpeakerService.state === "idle" ? IiSpeakerService.request() : IiSpeakerService.stop()
+            onStopClicked: IiSpeakerService.stop()
         }
     }
 

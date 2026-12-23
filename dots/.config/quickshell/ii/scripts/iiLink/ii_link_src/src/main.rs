@@ -19,6 +19,7 @@ mod lane;
 mod mpris;
 mod pclink;
 mod screen;
+mod speaker;
 mod udp;
 
 use std::collections::{HashMap, HashSet};
@@ -108,6 +109,8 @@ struct Shared {
     /// The phone being a webcam here (one at a time): armed, then streaming.
     camera: Option<camera::Slot>,
     mic: Option<mic::Slot>,
+    /// The phone being this PC's speaker (one at a time): armed, then streaming.
+    speaker: Option<speaker::Slot>,
     /// Other PCs linked to this one (pclink.rs), their sockets, and an open pairing.
     pcs: Vec<pclink::PcPeer>,
     pc_conns: HashMap<String, Conn>,
@@ -371,6 +374,7 @@ async fn serve(stream: TcpStream, addr: SocketAddr, acceptor: TlsAcceptor, state
             camera::WS_PATH => 1,
             mic::WS_PATH => 2,
             screen::WS_PATH => 3,
+            speaker::WS_PATH => 4,
             _ => {
                 let mut err = ErrorResponse::new(None);
                 *err.status_mut() = StatusCode::NOT_FOUND;
@@ -396,6 +400,10 @@ async fn serve(stream: TcpStream, addr: SocketAddr, acceptor: TlsAcceptor, state
         }
         3 => {
             screen::serve(ws, state).await;
+            return;
+        }
+        4 => {
+            speaker::serve(ws, state).await;
             return;
         }
         _ => {}
@@ -751,6 +759,7 @@ fn handle_op(state: &State, line: &str) {
             let id = op["id"].as_str().unwrap_or("");
             let mut s = state.lock().unwrap();
             s.peers.retain(|p| p.id != id);
+            speaker::drop_device(&mut s.speaker, id);
             let dir = s.dir.clone();
             let peers = s.peers.clone();
             save_peers(&dir, &peers);
@@ -835,9 +844,11 @@ fn handle_op(state: &State, line: &str) {
         "camera" => camera::op(state, &op),
         // The phone as a microphone (mic.rs).
         "mic" => mic::op(state, &op),
+        "speaker" => speaker::op(state, &op),
         "kick" => {
             let dev = op["dev"].as_str().unwrap_or("");
-            let s = state.lock().unwrap();
+            let mut s = state.lock().unwrap();
+            speaker::drop_device(&mut s.speaker, dev);
             if let Some(conn) = s.conns.get(dev) {
                 let _ = conn.tx.send(Message::Close(None));
             }
@@ -1020,6 +1031,7 @@ async fn main() {
         screen: None,
         camera: None,
         mic: None,
+        speaker: None,
         pcs,
         pc_conns: HashMap::new(),
         pc_pairing: None,

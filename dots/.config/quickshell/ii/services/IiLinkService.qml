@@ -129,6 +129,7 @@ Singleton {
     readonly property bool galleryEnabled: root.opts?.gallery?.enable ?? true
     readonly property bool cameraEnabled: root.opts?.camera?.enable ?? true
     readonly property bool micEnabled: root.opts?.mic?.enable ?? true
+    readonly property bool speakerEnabled: root.opts?.speaker?.enable ?? true
     readonly property bool touchpadEnabled: root.opts?.touchpad?.enable ?? true
     readonly property bool drawEnabled: root.opts?.draw?.enable ?? true
     readonly property bool presentEnabled: root.opts?.present?.enable ?? true
@@ -770,6 +771,7 @@ Singleton {
         .concat(PhoneScreenService.enabled ? (PhoneScreenService.wirelessEnabled ? ["screen", "screenWifi", "screenTools", "screenWindows", "screenAudio", "screenUdp"] : ["screen", "screenTools", "screenWindows"]) : [])
         .concat(root.cameraEnabled ? ["camera"] : [])
         .concat(root.micEnabled ? ["mic"] : [])
+        .concat(root.speakerEnabled ? ["speaker"] : [])
         .concat(root.usageEnabled ? ["usage"] : [])
         .concat(root.vitalsEnabled ? ["vitals"] : [])
         .concat(["mirrorRadio", "quiet", "have", "fileLane"])
@@ -5645,6 +5647,9 @@ Singleton {
         case "mic":
             IiMicService.handleMessage(dev, m);
             return;
+        case "speaker":
+            IiSpeakerService.handleMessage(dev, m);
+            return;
         case "phoneUsage":
             if (root.usageEnabled)
                 root._savePhoneUsage(dev, m);
@@ -5859,6 +5864,7 @@ Singleton {
             root._setRinging(String(ev.dev), false);
             IiCameraService.handleDisconnect(String(ev.dev));
             IiMicService.handleDisconnect(String(ev.dev));
+            IiSpeakerService.handleDisconnect(String(ev.dev));
             // Without the phone that sent them they go stale: clear only this phone's notifications.
             root._setDevNotifs(String(ev.dev), []);
             if (!root.notifsLive) {
@@ -5896,6 +5902,11 @@ Singleton {
         case "micLive":
         case "micEnd":
             IiMicService.handleEvent(ev);
+            break;
+        case "speaker":
+        case "speakerLive":
+        case "speakerEnd":
+            IiSpeakerService.handleEvent(ev);
             break;
         case "galleryThumbs":
         case "galleryProgress":

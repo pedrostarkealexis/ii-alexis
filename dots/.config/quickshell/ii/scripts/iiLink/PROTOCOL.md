@@ -900,6 +900,24 @@ The audio is raw PCM, not a codec: 48 kHz mono `s16le` is 768 kbit/s, nothing fo
 
 Helper op: `{"op":"mic","a":"arm","dev","sid"}` arms a session (one at a time; a new one ends the old with `stopped`) and answers `{"ev":"mic","dev","sid","token"}`; `{"op":"mic","a":"stop"}` ends it. Events: `micLive` (`rate`) at the first chunk, `micEnd` (`reason`) exactly once. The source is `pw-cat --playback --raw` into a node, so there is no kernel module, no null sink and nothing for the shell to route.
 
+## Speaker
+
+The phone as the PC's speaker, without a second-screen session. Cap `speaker` on both sides: the shell puts it in `hello.caps` while `iiTools.speaker.enable` is on. It travels like the microphone, the other way: a second WebSocket on the link's port at `/iilink/1/speaker`, authenticated by a one-time token from a shell `arm`. The phone's first text message is `{"t":"hello","token":"…"}`; the helper then sends the second screen's sound frames as binary messages (`[8][u64 gen][OpusHead]` once per capture, then `[9][u64 pts µs][packet]`, Opus 10 ms, 128 kbit/s). The phone ends the session with `{"t":"bye"}` or `speaker` `stop`. A socket that drops without it has 20 s to come back with the same token (a new `OpusHead` follows); the capture stops meanwhile. A live session survives the link dropping; unpairing or disconnecting the phone on the PC ends it.
+
+The capture is the default output's monitor, and follows it when it changes, so the PC keeps playing. A second screen that takes the sound ends the session (`busy`).
+
+| Direction | Message | |
+| --- | --- | --- |
+| shell → phone | `{"t":"speaker","a":"request"}` | The Phone tab asks. The phone starts at once if its Speaker screen is open or it may launch from the background, else posts a notification. |
+| phone → shell | `{"t":"speaker","asking":true\|false}` | The notification is up, or gone (`reason:"notifications"` when the phone cannot post it). |
+| either | `{"t":"speaker","a":"stop"}` | |
+| phone → shell | `{"t":"speaker","a":"start"}` | |
+| shell → phone | `{"t":"speaker","state":"ready","token":"<hex 32>"}` | The helper is armed and waits for the socket. |
+| shell → phone | `{"t":"speaker","state":"stopped","reason":"…"}` | `stopped`, `closed`, `timeout`, `device`, `disabled`, `busy`. |
+| shell → phone | `{"t":"speaker","err":"disabled"\|"busy"}` | `start` refused. |
+
+Helper ops: `{"op":"speaker","a":"arm","dev","sid","source"}` (answers `{"ev":"speaker","dev","sid","token"}`), `{"op":"speaker","a":"source","source"}`, `{"op":"speaker","a":"stop"}`. Events: `speakerLive` at the first packet, `speakerEnd` (`reason`) exactly once.
+
 ## Routines: the shell's actions for the phone, and the phone's for the shell
 
 Needs `remote` in the shell's caps; the shell announces `modeActions`, the phone `ctl`.

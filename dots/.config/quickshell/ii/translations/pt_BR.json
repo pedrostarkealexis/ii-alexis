@@ -1,4 +1,13 @@
 {
+    "Speaker": "Alto-falante",
+    "Starting the sound…": "Iniciando o som…",
+    "The sound is playing on the phone": "O som está tocando no celular",
+    "The phone did not connect to the sound stream in time: keep ii tools open and try again": "O celular não conectou ao som a tempo: mantenha o ii tools aberto e tente de novo",
+    "The PC's sound could not be captured: check that ffmpeg works and PipeWire is running": "Não foi possível capturar o som do PC: verifique se o ffmpeg funciona e o PipeWire está rodando",
+    "The second screen is already playing the PC's sound": "A segunda tela já está tocando o som do PC",
+    "Open the speaker in ii tools on the phone and press Start: its notifications are off, so it cannot ask you": "Abra o alto-falante no ii tools do celular e toque em Iniciar: as notificações estão desligadas, então ele não consegue pedir",
+    "Phone as speaker": "Celular como alto-falante",
+    "Play this PC's sound on the phone too": "Tocar o som deste PC também no celular",
     "Open in Calculator": "Abrir na calculadora",
     "%1 units": "%1 unidades",
     "1 pinned": "1 fixada",

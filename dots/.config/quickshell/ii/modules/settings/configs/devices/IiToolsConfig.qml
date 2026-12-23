@@ -943,6 +943,18 @@ fi`]
                     ColorsFeatureTile {
                         width: controlTilesBox.tileWidth
                         height: 152
+                        symbol: "speaker"
+                        shapeOn: MaterialShape.Shape.Cookie7Sided
+                        shapeOff: MaterialShape.Shape.Circle
+                        title: Translation.tr("Phone as speaker")
+                        summary: Translation.tr("Play this PC's sound on the phone too")
+                        checked: Config.options.iiTools.speaker.enable
+                        onToggled: value => Config.options.iiTools.speaker.enable = value
+                    }
+
+                    ColorsFeatureTile {
+                        width: controlTilesBox.tileWidth
+                        height: 152
                         symbol: "touch_app"
                         shapeOn: MaterialShape.Shape.Pill
                         shapeOff: MaterialShape.Shape.Circle

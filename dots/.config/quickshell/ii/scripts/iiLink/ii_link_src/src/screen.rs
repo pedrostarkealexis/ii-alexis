@@ -1352,8 +1352,9 @@ fn limit_unsent(ws: &Ws) {
 /// virtual sink's monitor) as Opus, 10 ms packets in Ogg, which are unwrapped here.
 /// To the phone: `[8][u64 0][OpusHead]` once (codec config), then `[9][u64 pts µs][packet]`.
 /// Opus rather than PCM: 128 kbit/s instead of 1.5 Mbit/s on a Wi-Fi that drops packets.
-struct Audio {
-    rx: mpsc::Receiver<Vec<u8>>,
+/// Also the whole of the phone as a speaker (speaker.rs).
+pub(crate) struct Audio {
+    pub(crate) rx: mpsc::Receiver<Vec<u8>>,
     head: Option<Vec<u8>>,
     /// The first sound packet went out (and the shell was told).
     live: bool,
@@ -1362,7 +1363,7 @@ struct Audio {
 }
 
 impl Audio {
-    fn start(source: &str, gen: u8) -> Option<Audio> {
+    pub(crate) fn start(source: &str, gen: u8) -> Option<Audio> {
         let mut child = Command::new("ffmpeg")
             .args(["-hide_banner", "-nostats", "-loglevel", "error", "-fflags", "nobuffer"])
             // No probing: the format is known, and probing holds the first sound back.

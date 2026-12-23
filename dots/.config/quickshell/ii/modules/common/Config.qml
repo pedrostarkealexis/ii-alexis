@@ -3165,6 +3165,10 @@ Singleton {
                     property bool enable: true
                     property bool useDroidcam: false
                 }
+                // The PC's sound on the phone over ii link, without a second screen.
+                property JsonObject speaker: JsonObject {
+                    property bool enable: true
+                }
                 property JsonObject callAudio: JsonObject {
                     property bool enable: true
                     // Every call on the PC by itself (ringing or dialled); off, only on request.

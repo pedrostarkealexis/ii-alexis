@@ -1,4 +1,13 @@
 {
+    "Starting the sound…": "Starting the sound…",
+    "The sound is playing on the phone": "The sound is playing on the phone",
+    "Tap the notification on the phone": "Tap the notification on the phone",
+    "The phone did not connect to the sound stream in time: keep ii tools open and try again": "The phone did not connect to the sound stream in time: keep ii tools open and try again",
+    "The PC's sound could not be captured: check that ffmpeg works and PipeWire is running": "The PC's sound could not be captured: check that ffmpeg works and PipeWire is running",
+    "The second screen is already playing the PC's sound": "The second screen is already playing the PC's sound",
+    "Open the speaker in ii tools on the phone and press Start: its notifications are off, so it cannot ask you": "Open the speaker in ii tools on the phone and press Start: its notifications are off, so it cannot ask you",
+    "Phone as speaker": "Phone as speaker",
+    "Play this PC's sound on the phone too": "Play this PC's sound on the phone too",
     "Open in Calculator": "Open in Calculator",
     "%1 units": "%1 units",
     "1 pinned": "1 pinned",
